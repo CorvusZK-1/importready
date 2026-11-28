@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Supplier spreadsheet to Shopify or WooCommerce CSV — ImportReady</title>
+<meta name="description" content="Turn a messy supplier CSV or Excel file into a Shopify or WooCommerce product import file, with a plain report of every change. Runs in your browser; your file is not uploaded.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Supplier spreadsheet in.<br><span>Store import file out.</span></h1>
+    <p class="lede">Drop the messy CSV or Excel file your supplier sent. Get a Shopify or WooCommerce product import file, plus a plain list of what changed and what needs your decision.</p>
+  </section>
+
+  <section class="tool card" aria-label="Converter">
+    <input id="file" type="file" accept=".csv,.xlsx,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <div id="drop" class="drop" role="button" tabindex="0" aria-describedby="drop-hint">
+      <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+      <strong id="drop-title">Drop your supplier file here</strong>
+      <span id="drop-hint" class="muted">or tap to choose · .csv or .xlsx · up to 15 MB</span>
+    </div>
+    <p id="file-name" class="file-name" aria-live="polite"></p>
+
+    <div class="choose" role="group" aria-label="Store platform">
+      <button type="button" class="seg" data-platform="shopify" aria-pressed="true">Shopify</button>
+      <button type="button" class="seg" data-platform="woocommerce" aria-pressed="false">WooCommerce</button>
+    </div>
+    <div id="woo-unit-row" class="woo-unit" hidden>
+      <label for="woo-unit">Your store's weight unit</label>
+      <select id="woo-unit"><option value="kg">kg</option><option value="lbs">lbs</option><option value="oz">oz</option><option value="g">g</option></select>
+    </div>
+
+    <button id="go" class="btn btn-primary btn-big go" type="button" disabled>Make my Shopify file</button>
+    <p class="fine"><b>Your file stays on this device.</b> It is read by your browser and never uploaded. This prepares a file; it does not touch your store. Import a few products first to check.</p>
+
+    <div id="error" class="error" role="alert" hidden><strong>That didn't work.</strong> <span id="error-text"></span></div>
+  </section>
+
+  <section id="results" class="results" hidden>
+    <div class="card">
+      <h2 id="summary" tabindex="-1"></h2>
+      <p id="summary-sub" class="muted"></p>
+      <div id="stats" class="stats"></div>
+      <div id="downloads" class="downloads"></div>
+      <p id="save-note" class="fine">On iPhone or iPad, the file goes to the Files app (Downloads folder). Upload it from there in your store admin, or open this page on a computer.</p>
+      <div id="limit" class="limit" hidden>
+        <p id="limit-text"></p>
+        <div id="unlock"></div>
+      </div>
+      <ul id="warnings" class="warnings" hidden></ul>
+    </div>
+
+    <div class="card">
+      <h2 class="h3">Needs your decision</h2>
+      <p class="muted">Fix these in your spreadsheet and run it again, or fix them in your store after importing. Prices, SKUs and quantities are never invented: a blank stays blank, and SKUs are never renamed.</p>
+      <div id="attention"></div>
+    </div>
+
+    <details class="card">
+      <summary><span class="h3">What I changed <span id="fixes-count" class="pill"></span></span></summary>
+      <div id="fixes"></div>
+    </details>
+
+    <details class="card">
+      <summary><span class="h3">Columns I used</span></summary>
+      <div id="mapping"></div>
+    </details>
+  </section>
+
+  <section id="how" class="card prose">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Finds your columns.</b> Spots the header row under any banner text and matches names like “Item name”, “sku #”, “Color / Size”, “PRICE”, “Wt”.</li>
+      <li><b>Cleans what is safe to clean.</b> Title-cases names typed in ALL CAPS or all lowercase (mixed-case names like “iPhone” are kept), builds URL handles, removes $ and USD labels, reads European prices like “1.299,00”, converts lb/oz/kg to grams, splits “Navy / M” into Color and Size, groups variants of the same product, and removes exact duplicate rows.</li>
+      <li><b>Flags what isn't.</b> Missing SKUs, missing or broken image links, prices in another currency, prices whose separators could be read two ways, conflicting rows: each is listed for you to decide. SKUs are never renamed, and prices are never made up.</li>
+    </ol>
+    <p class="muted">New products are set to <b>draft</b> and unpublished (Shopify <code>Status = draft</code>; WooCommerce <code>Published = -1</code>), so nothing goes live by surprise. Shopify columns are based on Shopify's official product CSV template, downloaded on <span id="schema-date"></span>.</p>
+    <p class="muted"><b>Settings it fills in for you</b> (change them in your store if they don't fit): products are taxable and need shipping; on Shopify, inventory is tracked by Shopify, selling stops at zero stock, and fulfillment is manual. A single option word with no column name, like “Navy”, is treated as a Color.</p>
+  </section>
+
+  <section id="limits" class="card prose">
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not log in to your store or import anything. You upload the file in your store admin.</li>
+      <li>It does not convert currencies. A euro or pound price keeps its amount (“€129,00” becomes 129.00) and is flagged so you can check it. European decimal commas like “19,99” are read as 19.99; a price that could be read two ways, like “€1,299”, is left blank and flagged.</li>
+      <li>It does not download or check images. Image links are checked for a valid web address only.</li>
+      <li>It does not fill in product categories, barcodes, compare-at prices, or inventory for more than one location.</li>
+      <li>It does not update an existing catalog. It prepares new products.</li>
+      <li>A blank price or quantity stays blank. Your store may treat a blank as zero, so fix those before you publish.</li>
+      <li>It does not run spreadsheet formulas. Cells that look like formulas are flagged.</li>
+    </ul>
+    <p class="muted">Want to check the privacy promise yourself? Load this page, turn off Wi-Fi, and run a file. It still works, because nothing is sent anywhere.</p>
+  </section>
+
+  <section id="pricing" class="card prose pricing">
+    <h2>Pricing</h2>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="big">$0</p>
+        <ul><li>Full on-screen report for every row</li><li>Import file with up to <span id="free-limit"></span> variants (whole products)</li><li>Shopify and WooCommerce</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Full file</h3>
+        <p class="big" id="price-label"></p>
+        <ul><li>Everything in Free</li><li>Import file with every variant</li><li>As many files as you like while subscribed; cancel anytime</li></ul>
+        <p class="muted" id="not-yet">Not available yet. Until it is, split large files at product boundaries (keep all rows of one product in the same part), <span id="free-limit-2"></span> variants or fewer per part.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="card prose faq">
+    <h2>FAQ</h2>
+    <h3>How do I cancel?</h3>
+    <p>When paid subscriptions are for sale, you can cancel anytime. After you cancel, you can still use the paid features through the end of the period you already paid for. Payments are not open yet, so there is nothing to cancel today.</p>
+    <h3>What if I want a refund?</h3>
+    <p>The paid plan comes with a 30-day money-back guarantee. See the <a href="refund.html">Refund</a> page. There are no charges to refund until checkout opens.</p>
+    <h3>Which files and stores does it work with?</h3>
+    <p>It reads .csv and .xlsx files (and .txt or .tsv as a spreadsheet), up to 15 MB. It prepares a product import file for Shopify or WooCommerce. You upload that file in your own store admin; ImportReady does not log in or import for you. Older Excel (.xls), macro workbooks (.xlsm), OpenDocument (.ods), and Apple Numbers files are not opened — save those as .xlsx or .csv first.</p>
+    <h3>Are my files uploaded?</h3>
+    <p>No. Your file is read in your browser on this device and is never uploaded. You can check by turning off Wi-Fi and running a file; it still works.</p>
+    <h3>What does the free <span data-free-limit></span>-variant limit mean?</h3>
+    <p>The on-screen report covers every row, free of charge. The free download includes up to <span data-free-limit></span> variants, and it keeps whole products together, so a product is not split in half. If the first product alone has more than <span data-free-limit></span> variants, no free import file is made. Until the paid plan is for sale, you can split a large file at product boundaries, <span data-free-limit></span> variants or fewer per part.</p>
+    <h3>How do I get in touch?</h3>
+    <p>Questions? <span data-contact></span></p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+
+<script src="vendor/xlsx.mini.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
