@@ -1,4 +1,4 @@
-// Settings Cory controls. Nothing here is secret.
+// Public site settings. Nothing here is secret.
 export const CONFIG = {
   // Variants included in the free download (whole products only).
   FREE_VARIANT_LIMIT: 25,
