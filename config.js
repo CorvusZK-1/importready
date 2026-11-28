@@ -2,7 +2,7 @@
 export const CONFIG = {
   // Variants included in the free download (whole products only).
   FREE_VARIANT_LIMIT: 25,
-  // Paid unlock. Leave empty until Cory creates his own Gumroad / Paddle / Polar product.
+  // Paid unlock. Leave empty until a checkout URL is set.
   // While empty, the page says plainly that the full-file unlock is not on sale yet and shows no buy button.
   PAYMENT_URL: "",
   PRICE_LABEL: "$18/month", // shown on the pricing card; the buy button stays hidden until PAYMENT_URL is set
