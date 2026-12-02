@@ -111,6 +111,15 @@ details.card[open] > summary::after { content: "Hide"; }
 .plan ul { padding-left: 18px; }
 .plan #subscribe { margin-top: 8px; }
 .plan #checkout-note { margin-top: 10px; }
+.license-box { margin-top: 16px; }
+.license-box label { display: block; font-weight: 650; margin-bottom: 6px; }
+.license-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+.license-row input { flex: 1; min-width: 12em; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: inherit; background: var(--bg, #fff); color: inherit; }
+.license-row input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn-link { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; margin-top: 8px; }
+.btn-link:hover { color: var(--ink); }
+#license-status { margin: 8px 0 0; }
+#purchase-thanks { margin-top: 12px; }
 .foot { color: var(--muted); font-size: 13px; padding-bottom: 40px; text-align: center; }
 
 @media (max-width: 720px) {

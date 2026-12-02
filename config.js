@@ -10,4 +10,7 @@ export const CONFIG = {
   CONTACT_EMAIL: "importready.support@gmail.com",
   // A file that takes longer than this to read is stopped so it can't freeze the page.
   READ_TIMEOUT_MS: 20000,
+  // Public Polar identifiers used only to check a license key. Not secrets.
+  ORGANIZATION_ID: "c54b0a62-c0a1-4ea2-9ef8-2c0b6cc041bc",
+  LICENSE_BENEFIT_ID: "afbb23b6-8748-4482-a254-467385c85607",
 };

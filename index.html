@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.polar.sh; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Supplier spreadsheet to Shopify or WooCommerce CSV — ImportReady</title>
 <meta name="description" content="Turn a messy supplier CSV or Excel file into a Shopify or WooCommerce product import file, with a plain report of every change. Runs in your browser; your file is not uploaded.">
@@ -114,7 +114,7 @@
       <li>A blank price or quantity stays blank. Your store may treat a blank as zero, so fix those before you publish.</li>
       <li>It does not run spreadsheet formulas. Cells that look like formulas are flagged.</li>
     </ul>
-    <p class="muted">Want to check the privacy promise yourself? Load this page, turn off Wi-Fi, and run a file. It still works, because nothing is sent anywhere.</p>
+    <p class="muted">Want to check the privacy promise yourself? Your spreadsheet is never sent anywhere. Turn off Wi-Fi and run a file; it still works. The only network call is the license-key check, if you have entered a key.</p>
   </section>
 
   <section id="pricing" class="card prose pricing">
@@ -132,6 +132,15 @@
         <p class="muted" id="not-yet">Not available yet. Until it is, split large files at product boundaries (keep all rows of one product in the same part), <span id="free-limit-2"></span> variants or fewer per part.</p>
         <a id="subscribe" class="btn btn-primary" hidden rel="noopener noreferrer" target="_blank"></a>
         <p class="muted" id="checkout-note" hidden>Secure checkout by Polar. Cancel anytime from the link in your receipt email.</p>
+        <div id="license-box" class="license-box">
+          <label for="license-key">Enter license key</label>
+          <div class="license-row">
+            <input id="license-key" type="text" autocomplete="off" spellcheck="false" maxlength="80" placeholder="IR-••••" inputmode="text">
+            <button type="button" id="license-save" class="btn btn-secondary">Unlock</button>
+          </div>
+          <p id="license-status" class="muted" aria-live="polite"></p>
+          <button type="button" id="license-clear" class="btn-link" hidden>Remove key from this browser</button>
+        </div>
       </div>
     </div>
   </section>
@@ -145,7 +154,9 @@
     <h3>Which files and stores does it work with?</h3>
     <p>It reads .csv and .xlsx files (and .txt or .tsv as a spreadsheet), up to 15 MB. It prepares a product import file for Shopify or WooCommerce. You upload that file in your own store admin; ImportReady does not log in or import for you. Older Excel (.xls), macro workbooks (.xlsm), OpenDocument (.ods), and Apple Numbers files are not opened — save those as .xlsx or .csv first.</p>
     <h3>Are my files uploaded?</h3>
-    <p>No. Your file is read in your browser on this device and is never uploaded. You can check by turning off Wi-Fi and running a file; it still works.</p>
+    <p>No. Your spreadsheet is read in your browser on this device and is never uploaded. Checking a license key sends the key to Polar, not your file. You can still run a file with Wi-Fi off; you just need a connection when you check a key.</p>
+    <h3>How do I unlock the full file after I subscribe?</h3>
+    <p>Polar emails you a license key with your receipt. Paste it into the “Enter license key” field under Pricing and tap Unlock. The key is saved in this browser so you do not have to re-enter it every time. You can use a key on up to 3 devices. After you cancel, the key stops working when the period you already paid for ends. If we can't reach Polar, a previously confirmed key keeps working for up to 24 hours, then it needs a connection.</p>
     <h3>What does the free <span data-free-limit></span>-variant limit mean?</h3>
     <p>The on-screen report covers every row, free of charge. The free download includes up to <span data-free-limit></span> variants, and it keeps whole products together, so a product is not split in half. If the first product alone has more than <span data-free-limit></span> variants, no free import file is made. If you are not subscribed, you can split a large file at product boundaries, <span data-free-limit></span> variants or fewer per part.</p>
     <h3>How do I get in touch?</h3>

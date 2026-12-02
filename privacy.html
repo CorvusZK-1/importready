@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.polar.sh; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Privacy — ImportReady</title>
 <meta name="description" content="How ImportReady handles information: your file is read in your browser and is never uploaded.">
@@ -37,23 +37,23 @@
     <p>This page explains what ImportReady does and does not do with information. It only describes what the site actually does today.</p>
 
     <h2>Your spreadsheet stays on this device</h2>
-    <p>When you use the converter, your CSV or Excel file is read by your own browser, on your own device. The file is not uploaded to ImportReady or to any server we run. You can check this yourself: load this site, turn off Wi-Fi or cellular data, and run a file. It still works, because nothing is sent anywhere.</p>
+    <p>When you use the converter, your CSV or Excel file is read by your own browser, on your own device. The file is not uploaded to ImportReady, to Polar, or to any server we run. You can still run a file with Wi-Fi off. If you enter a license key to unlock the full file, your license key (plus an activation ID, a public organization identifier, and a generic device label such as “Chrome on Windows”) is sent to Polar when you unlock, and rechecked automatically while the key is saved — on page load, and about every 6 hours. Polar will also see your IP address, as any website would. Your spreadsheet is never sent. If we can't reach Polar, a previously confirmed key keeps working for up to 24 hours, then it needs a connection.</p>
     <p>We do not have a sign-in or an account system, and we do not keep a copy of your spreadsheet.</p>
 
     <h2>What the tool checks in your file</h2>
     <p>Image links in your file are checked only to see whether they look like a valid web address. They are not downloaded, opened, or visited. The tool does not log in to your store.</p>
 
     <h2>No analytics and no scripts from other websites</h2>
-    <p>This site does not use analytics, advertising trackers, or social-media pixels. It does not set any cookies, and it does not use the browser’s local storage to remember you.</p>
+    <p>This site does not use analytics, advertising trackers, or social-media pixels. It does not set any cookies. If you unlock the full file, this browser stores your license key (and a device activation id) in local storage so you do not have to re-enter the key every visit. Removing the key, or clearing this site’s data, deletes that copy. Your spreadsheet is never stored there.</p>
     <p>The pages do not load scripts from other websites. The converter includes a spreadsheet-reading library (SheetJS Community Edition) that is stored with this site, so your browser can open Excel files without sending them anywhere. These legal pages do not load that library.</p>
-    <p>The site also uses a strict Content Security Policy in the page's HTML that blocks that page from connecting to other sites. The file-reading script (a Web Worker) does not contain any network calls. On GitHub Pages, that Worker may not inherit the page's policy, because GitHub Pages does not send the extra security-headers file. Your spreadsheet is still read only in your browser and is never uploaded.</p>
+    <p>The site uses a strict Content Security Policy in the page's HTML that allows the page to connect only to Polar’s API (api.polar.sh), and only to check a license key. The file-reading script (a Web Worker) does not contain any network calls. On GitHub Pages, that Worker may not inherit the page's policy, because GitHub Pages does not send the extra security-headers file. Your spreadsheet is still read only in your browser and is never uploaded.</p>
 
     <h2>If you email us</h2>
     <p>If you send us a message, we will see your email address and whatever you write, so we can answer you. We do not use that to market to you.</p>
     <p>Questions about privacy? <span data-contact></span></p>
 
     <h2>Payments</h2>
-    <p>If you subscribe, your payment details and the email you enter at checkout go to Polar, the Merchant of Record named on the <a href="terms.html">Terms</a> page, not to ImportReady. Polar has its own <a href="https://polar.sh/legal/privacy" rel="noopener noreferrer" target="_blank">privacy policy</a> for that information.</p>
+    <p>If you subscribe, your payment details and the email you enter at checkout go to Polar, the Merchant of Record named on the <a href="terms.html">Terms</a> page, not to ImportReady. When you enter a license key here, Polar also receives the key, an activation ID, and a generic device label so we can confirm the key is valid. Polar has its own <a href="https://polar.sh/legal/privacy" rel="noopener noreferrer" target="_blank">privacy policy</a> for that information.</p>
 
     <h2>Changes</h2>
     <p>We may update this page if the site changes. We will change the date at the top when we do.</p>

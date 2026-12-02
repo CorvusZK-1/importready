@@ -2,6 +2,7 @@ import "./chrome.js";
 import { CONFIG } from "./config.js";
 import { buildOutputs, toCsv, REPORT_HEADERS, reportRows, limitProducts, SCHEMA_DATE, UserFacingError } from "./core.js";
 import { processFile } from "./pipeline.js";
+import { isUnlocked, unlockWithKey, revalidateStored, removeStoredKey, loadStored, REVALIDATE_EVERY_MS, shouldRevalidateOnFocus } from "./license.js";
 
 // A file that takes longer than this to read is stopped, so a hostile or damaged file can't freeze the page.
 const READ_TIMEOUT_MS = CONFIG.READ_TIMEOUT_MS || 20000;
@@ -161,8 +162,10 @@ async function run() {
     if (result.acceptedVariants === 0) throw new UserFacingError("No products could be written. Every row was missing a product name or was left out. Check the report below the button after fixing the file.");
     const defaults = { weightUnit: weightUnitNow };
     const total = result.acceptedVariants;
-    const limit = CONFIG.FREE_VARIANT_LIMIT;
-    const { result: freeResult, limited, keptVariants, omitted } = limitProducts(result, limit);
+    let freeResult = result, limited = false, keptVariants = total, omitted = [];
+    if (!isUnlocked()) {
+      ({ result: freeResult, limited, keptVariants, omitted } = limitProducts(result, CONFIG.FREE_VARIANT_LIMIT));
+    }
     const out = buildOutputs(freeResult, { platform: platformNow, defaults });
     let reportChanges = result.changes;
     if (limited) {
@@ -225,9 +228,10 @@ function showResults({ result, out, limited, keptVariants, total, reportChanges,
     const unlock = $("unlock");
     unlock.replaceChildren();
     const pay = paymentUrl();
+    unlock.append(el("p", { class: "muted", text: "Already subscribed? Enter your license key under Pricing, then run the file again." }));
     if (pay) {
       unlock.append(el("a", { class: "btn btn-primary", href: pay, rel: "noopener noreferrer", target: "_blank",
-        text: `Unlock the full file${CONFIG.PRICE_LABEL ? " — " + CONFIG.PRICE_LABEL : ""}` }));
+        text: `Subscribe${CONFIG.PRICE_LABEL ? " — " + CONFIG.PRICE_LABEL : ""}` }));
     } else {
       unlock.append(el("p", { class: "muted", text: `Full-file unlock is not on sale yet. For now, split a large file at product boundaries (keep all rows of one product together), ${limitN} variants or fewer per part.` }));
     }
@@ -281,7 +285,7 @@ function init() {
   if (thanks) {
     const bought = new URLSearchParams(location.search).get("purchased") === "1";
     if (bought) {
-      thanks.textContent = "Thanks. Check the email you used at checkout for your Polar receipt and the link to manage your subscription.";
+      thanks.textContent = "Thanks. Your license key is in the Polar receipt email. Enter it under Pricing to unlock the full file on this browser.";
       thanks.hidden = false;
     } else {
       thanks.textContent = "";
@@ -300,5 +304,48 @@ function init() {
   $("go").addEventListener("click", run);
   setPlatform("shopify");
   setFile(null);
+  bindLicense();
+}
+function setLicenseStatus(result) {
+  const status = $("license-status");
+  const clear = $("license-clear");
+  if (status) status.textContent = (result && result.message) || "";
+  if (clear) clear.hidden = !loadStored();
+}
+function bindLicense() {
+  const save = $("license-save");
+  const input = $("license-key");
+  const clear = $("license-clear");
+  const apply = async (fn) => {
+    if (save) save.disabled = true;
+    if (clear) clear.disabled = true;
+    try {
+      const result = await fn();
+      setLicenseStatus(result);
+      return result;
+    } finally {
+      if (save) save.disabled = false;
+      if (clear) clear.disabled = false;
+    }
+  };
+  if (save && input) {
+    save.addEventListener("click", () => {
+      apply(async () => {
+        const result = await unlockWithKey(input.value);
+        if (result.ok && file) run();
+        return result;
+      });
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); save.click(); }
+    });
+  }
+  if (clear) clear.addEventListener("click", () => apply(removeStoredKey));
+  const stored = loadStored();
+  if (input && stored) input.value = stored.key;
+  if (clear) clear.hidden = !stored;
+  apply(revalidateStored);
+  setInterval(() => { if (loadStored()) revalidateStored().then(setLicenseStatus); }, REVALIDATE_EVERY_MS);
+  window.addEventListener("focus", () => { if (shouldRevalidateOnFocus()) revalidateStored().then(setLicenseStatus); });
 }
 init();
