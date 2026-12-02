@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Shopify CSV import errors: a plain-English fix list — ImportReady</title>
+<meta name="description" content="Plain-English fixes for common Shopify product CSV import problems, including Default Title variants at $0.00, missing option columns, and messy supplier files. Draft page, not published yet.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="shopify-csv-import-errors.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>Shopify CSV import errors: a plain-English fix list</h1>
+  <p class="lede muted">Written December 2, 2026, Pacific Time.</p>
+
+  <div class="card prose">
+    <p>Most Shopify product CSV problems come from the file, not from a mysterious store bug. Shopify can also accept a messy file with no error message, then create products you did not mean to create. Fix the file, test a few products as drafts, and only then import the rest.</p>
+    <p>Shopify’s official guide is <a href="https://help.shopify.com/en/manual/products/import-export/using-csv">Using CSV files to import and export products</a>. Use that as the source of truth for column names. This page is a shorter, plain-English checklist from what we have seen in real imports and in public merchant threads.</p>
+
+    <h2>What happened when we tested a messy file</h2>
+    <p>On November 27, 2026, Pacific Time, we dropped a messy supplier-style file into a Shopify development store named <code>importready-test</code>. Shopify accepted the file with no error. The preview showed about 21 products and 20 SKUs where there should have been 11 products. The first product was titled “TRAIL TEE”. Its sizes showed up as “Default Title” variants priced at $0.00. Status was Active, and the vendor was set to the store name. We cancelled that preview and did not import it.</p>
+    <p>The same data, after a cleanup, imported as 11 Draft products with 19 variants and no errors. Two European-style prices in the first cleanup pass still came in at $0.00 until the parser was taught to read decimal commas. That is why a missing error message is not the same thing as a good import.</p>
+    <p>A closer walkthrough of the “Default Title” and $0.00 pattern is on <a href="shopify-import-default-title-zero-price.html">Why did my Shopify import create “Default Title” variants at $0.00?</a>.</p>
+
+    <h2>1. The column names do not match</h2>
+    <p>The first row has to use Shopify’s product CSV headers. Shopify has updated some names. Newer files use names such as <code>Title</code>, <code>URL handle</code>, <code>SKU</code>, and <code>Price</code>. Older exports still use names such as <code>Handle</code>, <code>Body (HTML)</code>, and <code>Variant SKU</code>. Shopify says it keeps older names working, but an extra space or a typo in a header can still cause a row to be skipped or a field to be ignored.</p>
+    <p>What to do: export one product from your store and compare those headers to your file, character for character. Save the file as CSV UTF-8. If you edit in Excel, confirm it is using commas, not semicolons, and that it did not change the encoding.</p>
+
+    <h2>2. Option columns are missing, so Shopify builds a “Default Title”</h2>
+    <p>If you include variant fields such as price, SKU, or weight, you also need the option columns that identify the variant, such as <code>Option1 name</code> and <code>Option1 value</code>, plus Option2 and Option3 when the product uses them. Shopify’s help page warns that leaving out Option1 can create a new default variant and delete existing variants.</p>
+    <p>What to do: every sellable size or color should be its own row, with the same handle as the parent product and a unique SKU. Do not leave Option1 value blank on those rows.</p>
+
+    <h2>3. A price looks fine to you and becomes $0.00 in Shopify</h2>
+    <p>Currency symbols, mixed currencies, and European decimal commas (for example <code>19,99</code> or <code>€129,00</code>) often do not import as the number you meant. In our test, those European prices came in at $0.00 until they were rewritten as <code>19.99</code> and <code>129.00</code>. We still do not convert currencies; a euro price should be flagged, not silently turned into dollars.</p>
+    <p>What to do: pick one number format, use a period as the decimal, and keep currency symbols out of the price column. If a price is missing, leave it blank and fill it in yourself. Do not guess.</p>
+
+    <h2>4. Extra image rows are treated as new variants</h2>
+    <p>Merchants often get “The variant ‘Default Title’ already exists” when extra image rows share a handle but leave the option columns empty. Shopify can treat those rows as new default variants.</p>
+    <p>What to do: for a simple product, extra image rows should repeat the same option identity as the main row, usually Option1 name <code>Title</code> and Option1 value <code>Default Title</code>. Put each extra image URL on its own row, not several URLs in one cell.</p>
+
+    <h2>5. Updating products deleted some variants</h2>
+    <p>When you import a product that already exists, Shopify can treat the rows in the file as the complete list of that product’s variants. If a size or color is missing from the file, it can be removed in the store, sometimes with no useful warning.</p>
+    <p>What to do: export a fresh copy first and keep it untouched as a backup. In the file you will import, keep every variant row for that handle. Test one product with overwrite turned on, then count the variants in the admin before you do the rest.</p>
+
+    <h2>6. Inventory quantity stays at 0</h2>
+    <p>A quantity column in the product CSV is often ignored if inventory tracking is not set, or if the store has more than one location. In those cases Shopify may not show an error. It just leaves stock at 0.</p>
+    <p>What to do: on a single-location store, make sure the inventory tracker field is set to <code>shopify</code> on each variant row. For updates, or for stores with multiple locations, use Shopify’s separate inventory CSV after the products exist. Check Shopify’s current help page for the exact column names in your export.</p>
+
+    <h2>7. The file is not really a UTF-8 CSV</h2>
+    <p>Excel on Windows often saves a CSV in a regional encoding. Shopify then reports quoting errors, or it misreads punctuation in titles and descriptions.</p>
+    <p>What to do: open the file in a text editor and save it as CSV UTF-8. If the first line looks jumbled, that is the problem. Fix the file before you import it again.</p>
+
+    <h2>A safe way to run any import</h2>
+    <ol class="steps">
+      <li>Export a current product CSV and keep an untouched copy.</li>
+      <li>Work on a copy. Do not sort or delete variant rows you still need.</li>
+      <li>Fix headers, option columns, prices, SKUs, and image URLs.</li>
+      <li>Import 2 or 3 products as drafts, then check the product page and a collection page.</li>
+      <li>Only then import the rest, in batches if the file is large.</li>
+    </ol>
+
+    <h2>A browser tool, if you want one</h2>
+    <p>I built ImportReady to do this kind of check in your browser. Your spreadsheet stays on your computer and is not uploaded. You can check up to 25 products free. A subscription is $18/month, cancel anytime, and a license key from the receipt unlocks the full file. It flags problems such as messy prices, missing SKUs, and weak image URLs, and it writes a cleaned import file plus a plain list of what changed. It does not invent missing prices, and it does not log into your store. A cleaned file is still not a guarantee that every live import will succeed.</p>
+    <p><a href="index.html">Open ImportReady</a>. If you would rather fix the file yourself, the checklist above is the same process I would start with.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>

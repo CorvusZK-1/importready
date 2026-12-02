@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://corvuszk-1.github.io/importready/sitemap.xml
