@@ -109,6 +109,8 @@ details.card[open] > summary::after { content: "Hide"; }
 .plan { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .plan .big { font-size: 26px; font-weight: 750; margin: 0; }
 .plan ul { padding-left: 18px; }
+.plan #subscribe { margin-top: 8px; }
+.plan #checkout-note { margin-top: 10px; }
 .foot { color: var(--muted); font-size: 13px; padding-bottom: 40px; text-align: center; }
 
 @media (max-width: 720px) {

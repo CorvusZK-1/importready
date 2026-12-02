@@ -32,7 +32,7 @@
 
 <main class="wrap doc">
   <h1>Privacy</h1>
-  <p class="lede muted">Effective date: November 28, 2026</p>
+  <p class="lede muted">Effective date: December 1, 2026</p>
   <div class="card prose">
     <p>This page explains what ImportReady does and does not do with information. It only describes what the site actually does today.</p>
 
@@ -46,14 +46,14 @@
     <h2>No analytics and no scripts from other websites</h2>
     <p>This site does not use analytics, advertising trackers, or social-media pixels. It does not set any cookies, and it does not use the browser’s local storage to remember you.</p>
     <p>The pages do not load scripts from other websites. The converter includes a spreadsheet-reading library (SheetJS Community Edition) that is stored with this site, so your browser can open Excel files without sending them anywhere. These legal pages do not load that library.</p>
-    <p>The site also uses a strict Content Security Policy that blocks the page from connecting to other sites.</p>
+    <p>The site also uses a strict Content Security Policy in the page's HTML that blocks that page from connecting to other sites. The file-reading script (a Web Worker) does not contain any network calls. On GitHub Pages, that Worker may not inherit the page's policy, because GitHub Pages does not send the extra security-headers file. Your spreadsheet is still read only in your browser and is never uploaded.</p>
 
     <h2>If you email us</h2>
     <p>If you send us a message, we will see your email address and whatever you write, so we can answer you. We do not use that to market to you.</p>
     <p>Questions about privacy? <span data-contact></span></p>
 
-    <h2>Payments (not open yet)</h2>
-    <p>We are not taking payments today. When checkout launches, your payment details will go to the Merchant of Record named on the <a href="terms.html">Terms</a> page, not to ImportReady. That company will have its own privacy policy for payment information.</p>
+    <h2>Payments</h2>
+    <p>If you subscribe, your payment details and the email you enter at checkout go to Polar, the Merchant of Record named on the <a href="terms.html">Terms</a> page, not to ImportReady. Polar has its own <a href="https://polar.sh/legal/privacy" rel="noopener noreferrer" target="_blank">privacy policy</a> for that information.</p>
 
     <h2>Changes</h2>
     <p>We may update this page if the site changes. We will change the date at the top when we do.</p>

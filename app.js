@@ -261,7 +261,33 @@ function init() {
   const freeN = String(CONFIG.FREE_VARIANT_LIMIT);
   for (const n of document.querySelectorAll("#free-limit, #free-limit-2, [data-free-limit]")) n.textContent = freeN;
   $("price-label").textContent = CONFIG.PRICE_LABEL || "Not on sale yet";
-  $("not-yet").hidden = !!paymentUrl();
+  const pay = paymentUrl();
+  $("not-yet").hidden = !!pay;
+  const sub = $("subscribe");
+  const note = $("checkout-note");
+  if (sub) {
+    if (pay) {
+      sub.href = pay;
+      sub.textContent = "Subscribe — " + (CONFIG.PRICE_LABEL || "");
+      sub.hidden = false;
+    } else {
+      sub.removeAttribute("href");
+      sub.textContent = "";
+      sub.hidden = true;
+    }
+  }
+  if (note) note.hidden = !pay;
+  const thanks = $("purchase-thanks");
+  if (thanks) {
+    const bought = new URLSearchParams(location.search).get("purchased") === "1";
+    if (bought) {
+      thanks.textContent = "Thanks. Check the email you used at checkout for your Polar receipt and the link to manage your subscription.";
+      thanks.hidden = false;
+    } else {
+      thanks.textContent = "";
+      thanks.hidden = true;
+    }
+  }
   const input = $("file");
   input.addEventListener("change", () => setFile(input.files[0]));
   const drop = $("drop");
