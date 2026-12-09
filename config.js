@@ -5,6 +5,9 @@ export const CONFIG = {
   // Paid unlock. Public Polar hosted checkout link; no secret belongs here.
   // While empty or not https, the page says the full-file plan is not on sale yet and shows no buy button.
   PAYMENT_URL: "https://buy.polar.sh/polar_cl_tM42hoXeceyJzrjYhGPbGtMHLbKTVxVaXOr3H2tFtM6",
+  // Public Polar checkout link for the $49 one-time done-for-you product. No secret belongs here.
+  // While empty or not https, the page shows a disabled "coming soon" button and no link.
+  DFY_PAYMENT_URL: "https://buy.polar.sh/polar_cl_B6wf2whT8xxygWQC0zxHVuATCctDZDAeqBOfT4Btpmm",
   PRICE_LABEL: "$18/month", // shown on the pricing card; the buy button stays hidden until PAYMENT_URL is set
   // Support Gmail. chrome.js fills every [data-contact] from this value.
   CONTACT_EMAIL: "importready.support@gmail.com",

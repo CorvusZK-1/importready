@@ -111,6 +111,12 @@ details.card[open] > summary::after { content: "Hide"; }
 .plan ul { padding-left: 18px; }
 .plan #subscribe { margin-top: 8px; }
 .plan #checkout-note { margin-top: 10px; }
+.plan-dfy { grid-column: 1 / -1; }
+.plan-dfy h3 { margin-top: 0; }
+.plan-dfy .dfy-how { margin-bottom: 0; }
+.plan-dfy .btn { margin-top: 6px; }
+.plan-dfy .btn[disabled] { opacity: .55; cursor: not-allowed; filter: none; }
+.plan-dfy .dfy-fine { font-size: 13px; }
 .license-box { margin-top: 16px; }
 .license-box label { display: block; font-weight: 650; margin-bottom: 6px; }
 .license-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }

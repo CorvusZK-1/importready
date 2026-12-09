@@ -1,4 +1,5 @@
 import "./chrome.js";
+import { fillContact } from "./chrome.js";
 import { CONFIG } from "./config.js";
 import { buildOutputs, toCsv, REPORT_HEADERS, reportRows, limitProducts, SCHEMA_DATE, UserFacingError } from "./core.js";
 import { processFile } from "./pipeline.js";
@@ -136,6 +137,13 @@ function ignoredColumns(result) {
 function paymentUrl() {
   try {
     const u = new URL(CONFIG.PAYMENT_URL);
+    return u.protocol === "https:" ? u.href : "";
+  } catch { return ""; }
+}
+
+function dfyPaymentUrl() {
+  try {
+    const u = new URL(CONFIG.DFY_PAYMENT_URL);
     return u.protocol === "https:" ? u.href : "";
   } catch { return ""; }
 }
@@ -281,11 +289,32 @@ function init() {
     }
   }
   if (note) note.hidden = !pay;
+  const dfyBuy = $("dfy-buy"), dfySoon = $("dfy-soon"), dfyNote = $("dfy-note");
+  if (dfyBuy && dfySoon && dfyNote) {
+    const dfyUrl = dfyPaymentUrl();
+    if (dfyUrl) {
+      dfyBuy.href = dfyUrl;
+      dfyBuy.hidden = false;
+      dfySoon.hidden = true;
+      dfyNote.textContent = "Secure checkout by Polar.";
+    } else {
+      dfyBuy.removeAttribute("href");
+      dfyBuy.hidden = true;
+      dfySoon.hidden = false;
+      dfyNote.textContent = "Checkout is not open yet.";
+    }
+  }
   const thanks = $("purchase-thanks");
   if (thanks) {
-    const bought = new URLSearchParams(location.search).get("purchased") === "1";
-    if (bought) {
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("purchased") === "1") {
       thanks.textContent = "Thanks. Your license key is in the Polar receipt email. Enter it under Pricing to unlock the full file on this browser.";
+      thanks.hidden = false;
+    } else if (qs.get("dfy") === "1") {
+      const mail = document.createElement("span");
+      mail.setAttribute("data-contact", "");
+      thanks.replaceChildren("Thanks for your $49 order. Email your supplier file to ", mail, " and tell us Shopify, WooCommerce, or both. We'll email your cleaned file back within 2 business days after we receive your file.");
+      fillContact();
       thanks.hidden = false;
     } else {
       thanks.textContent = "";
