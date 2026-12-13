@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>WooCommerce CSV won’t upload: UTF-8, file type and size errors — ImportReady</title>
+<meta name="description" content="Fix WooCommerce CSV upload errors: file empty or not UTF-8, file type not permitted, invalid file type, upload size limits, and images that fail to attach.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>Why won’t WooCommerce accept my CSV? UTF-8, file type and size errors</h1>
+  <p class="lede muted">Written December 13, 2026, Pacific Time.</p>
+
+  <div class="card prose">
+    <p>Sometimes the WooCommerce product importer rejects a file before it reads a single product. These are the messages you may see on the upload screen, and what the official docs suggest for each.</p>
+
+    <h2>“The file is empty or using a different encoding than UTF-8”</h2>
+    <p>The full message is <code>The file is empty or using a different encoding than UTF-8, please try again with a new file.</code> Either the file really is empty, or it was saved in an encoding WooCommerce cannot read. The docs say to use UTF-8. Spreadsheet programs can change formatting and encoding when they save, so check the saved file before importing.</p>
+    <ol class="steps">
+      <li>Open the file in your spreadsheet program and confirm it has data.</li>
+      <li>Choose Save As (or Download) and pick “CSV UTF-8”, not plain “CSV” or an Excel format.</li>
+      <li>Reopen the saved CSV and look at it. Check that accents and symbols look right and that nothing is cut off.</li>
+      <li>Try the importer again with that new file.</li>
+    </ol>
+    <p>A related message is <code>Unable to open the CSV file, please try again with a new file.</code> The fix is the same: save a fresh copy and upload that.</p>
+
+    <h2>“Invalid file type. The importer supports CSV and TXT file formats.”</h2>
+    <p>The importer accepts CSV and TXT files. An .xlsx or .xls workbook will be refused. Export the sheet as a CSV file (UTF-8) and upload that.</p>
+
+    <h2>“Sorry, this file type is not permitted for security reasons.”</h2>
+    <p>This is a WordPress message, not a WooCommerce one. The docs say it can appear on some servers when a CSV contains HTML. Their suggested steps are:</p>
+    <ol class="steps">
+      <li>Confirm the file is saved as a CSV. The docs say the message can appear when a CSV contains HTML, so also look for HTML tags in cells such as descriptions.</li>
+      <li>If it still fails, upload the CSV to your site’s uploads directory using SFTP or your host’s file manager.</li>
+      <li>In the importer, open “Show advanced options” and enter the server file path to that file.</li>
+      <li>If that also fails, ask your host to check the allowed file types and upload configuration.</li>
+    </ol>
+    <p>Related messages are <code>File path provided for import is invalid.</code> (check the path you entered) and the upload-screen ones above.</p>
+
+    <h2>Upload size limit, and splitting a big file</h2>
+    <p>The upload screen shows a “Maximum size”. That number is set at server level, not by WooCommerce, so you cannot change it in the importer. Ask your host to raise it. Large imports also depend on server memory and processing time. The docs list a CSV that is too large for one request as a cause of failed imports, and suggest splitting it into smaller batches. If you split, a safer approach is to repeat the header row at the top of every part and keep each product’s parent and variation rows in the same part, so the Parent link still works. See <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">the missing-parent errors</a>. Also keep an eye on SKUs already imported in earlier parts: <a href="woocommerce-product-with-this-sku-already-exists.html">“A product with this SKU already exists.”</a></p>
+
+    <h2>Images that fail to import</h2>
+    <p>If an image cannot be fetched, the import log shows <code>Not able to attach "…"</code> or <code>Unable to use image "…"</code>, with the URL in the quotes. WooCommerce downloads images from their URLs into the Media Library. The docs note that some hosts block requests from your store, require authorization, or return a web page instead of an image. If an image fails, upload it to the Media Library yourself, or ask the host for a direct image URL.</p>
+
+    <h2>Before you retry</h2>
+    <p>The docs also advise removing supplier-only columns, formulas, currency symbols, extra whitespace, and unsupported formatting, then saving as UTF-8 CSV. Test with a small file, and back up your store or use staging before a large import. Official reference: <a href="https://woocommerce.com/document/product-csv-importer-exporter/">WooCommerce Product CSV Importer and Exporter</a>.</p>
+
+    <h2>A browser tool, if you want one</h2>
+    <p>I built ImportReady as one option. It reads .csv or .xlsx files up to 15 MB in your browser, so the spreadsheet is not uploaded, and it writes a WooCommerce product CSV as UTF-8 text. It removes $ and USD labels and reads European decimal commas. It does not raise your server’s upload limit or change allowed file types, and it does not fix image URLs a server cannot download. Its image check only looks at whether a web address looks valid; it does not download or test the image. We have not checked its output in a live WooCommerce store, so try a small file first.</p>
+    <p>The on-screen check is free for every row, and the free download includes up to 25 variants. The full file is $18/month, cancel anytime. There is also a $49 done-for-you option; unlike the browser tool, that service receives your file by email. <a href="index.html">Open ImportReady</a>.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="guides.html">All guides</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+    <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
+    <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
+    <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>

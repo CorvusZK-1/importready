@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>WooCommerce “A product with this SKU already exists” — what it means — ImportReady</title>
+<meta name="description" content="Why the WooCommerce CSV importer skips rows with “A product with this SKU already exists.”, what Update existing products really does, and how to fix the file.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>WooCommerce says “A product with this SKU already exists.” Why were my rows skipped?</h1>
+  <p class="lede muted">Written December 13, 2026, Pacific Time.</p>
+
+  <div class="card prose">
+    <p>After a WooCommerce product import, the “Import complete!” screen can say that products were skipped, and its “View import log” list gives this reason for the rows:</p>
+    <p><code>A product with this SKU already exists.</code></p>
+    <p>A sibling message exists for IDs: <code>A product with this ID already exists.</code> In both cases the row was skipped because “Update existing products” was not ticked, and the SKU (or ID) already belongs to a product in the store. The importer is protecting existing products from being overwritten.</p>
+
+    <h2>Why it happens</h2>
+    <ul>
+      <li><strong>You imported the same file twice.</strong> The first run created the products. The second run finds every SKU already in use and skips them.</li>
+      <li><strong>The products already exist in the store</strong>, perhaps from an earlier import, a trial, or manual entry.</li>
+      <li><strong>The file repeats a SKU.</strong> Supplier files often reuse one SKU across several colours, or across a product and its variants. The first row can create a product, and later rows with the same SKU can then be skipped. WooCommerce expects each SKU to be unique, so give each colour or size its own SKU.</li>
+      <li><strong>Blank SKUs are a separate problem.</strong> A blank SKU is not a duplicate, because there is nothing to match. But variation rows need their own SKU (or a GTIN, UPC, EAN, or ISBN) to be created, so blanks cause different errors. See <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">the variation errors</a>.</li>
+    </ul>
+
+    <h2>What ticking “Update existing products” does</h2>
+    <p>With it ticked, rows are matched to existing products by ID or SKU. Matching products are updated, and the values in your mapped columns replace what is in the store. That can overwrite prices, descriptions, or stock you edited by hand. If a row supplies an ID that does not match an existing product, that row is skipped.</p>
+    <p>You also cannot choose an ID for a new product. WooCommerce uses the next available ID, so an ID in a file meant for new products will not do what you want. Leave the ID column empty for new products.</p>
+    <p>Because updating overwrites data, test with a small file first, and back up the store or use a staging site before a large import.</p>
+
+    <h2>How to check what was skipped</h2>
+    <p>The “Import complete!” screen shows counts such as “3 products were skipped” or “Failed to import 2 products”, with a “View import log” link. The log lists each product row and the reason, in a Product and Details table. Read it before changing anything. It tells you whether the problem is an existing SKU, an existing ID, or something else.</p>
+
+    <h2>How to fix it</h2>
+    <ol class="steps">
+      <li>Open “View import log” and note the SKUs and the message for each row.</li>
+      <li>In WooCommerce, search Products for one of those SKUs. Decide whether you want to keep the existing product or replace its data.</li>
+      <li>If you want new products, make the SKUs in your file unique. Do not reuse one supplier SKU for several colours or sizes. Change them in your file before importing, not in the store.</li>
+      <li>If you want to update existing products, tick “Update existing products” and import a small test file first. Check the product pages afterwards.</li>
+      <li>If you just want to retry the rows that did not go through, remove the rows that already imported and import only the remainder.</li>
+      <li>Empty the ID column for new products.</li>
+    </ol>
+    <p>The official docs list this as a common cause of skipped imports, alongside values that do not match the CSV format, an unexpected Published value, plugin or theme conflicts, and files too big for one request. For file-size and encoding problems see <a href="woocommerce-csv-upload-errors-utf8-file-type.html">upload errors</a>. Official reference: <a href="https://woocommerce.com/document/product-csv-importer-exporter/">WooCommerce Product CSV Importer and Exporter</a>.</p>
+
+    <h2>A browser tool, if you want one</h2>
+    <p>I built ImportReady as one option for messy supplier files. It runs in your browser, so the spreadsheet is not uploaded. It flags missing SKUs and keeps supplier SKUs as they are; it never renames them. That means it will not invent new SKUs to fix a repeated one. It points the problem out so you can decide. It also cannot see what is already in your store, so it cannot tell you which SKUs exist there. It does not log in to your store or import for you, and we have not checked its output in a live WooCommerce store.</p>
+    <p>The on-screen check is free for every row, and the free download includes up to 25 variants. The full file is $18/month, cancel anytime. There is also a $49 done-for-you option; unlike the browser tool, that service receives your file by email. <a href="index.html">Open ImportReady</a>.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="guides.html">All guides</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+    <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
+    <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
+    <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>

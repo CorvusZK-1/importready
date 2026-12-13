@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>WooCommerce “Variation cannot be imported: Missing parent ID” — how to fix it — ImportReady</title>
+<meta name="description" content="Why the WooCommerce CSV importer says a variation cannot be imported because the parent is missing or not a variable product, and how to fix the Parent column.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>WooCommerce says “Variation cannot be imported: Missing parent ID or parent does not exist yet.” What now?</h1>
+  <p class="lede muted">Written December 13, 2026, Pacific Time.</p>
+
+  <div class="card prose">
+    <p>When you import products into WooCommerce, a size or colour is a separate “variation” row that must point to a parent product. If the importer cannot find that parent, it skips the variation and lists it in the results. The message is:</p>
+    <p><code>Variation cannot be imported: Missing parent ID or parent does not exist yet.</code></p>
+    <p>That means the variation row’s Parent value is empty, or points to something that does not exist. These related messages come from the same importer and have similar fixes:</p>
+    <ul>
+      <li><code>Variation cannot be imported: Parent product must be an existing variable product.</code> This appears when “Update existing products” is ticked and the parent is not an existing variable product.</li>
+      <li><code>A new variation cannot be created without a parent product.</code></li>
+      <li><code>A new variation cannot be created for a parent product that does not exist.</code></li>
+      <li><code>A new variation can only be created for a variable parent product.</code></li>
+      <li><code>A new variation cannot be created because the parent product has no "…" attribute.</code> (the quoted part is the attribute name)</li>
+      <li><code>A new variation cannot be created because "…" is not an option of the parent product's "…" attribute.</code></li>
+      <li><code>A new variation cannot be created without a SKU or a GTIN, UPC, EAN, or ISBN.</code></li>
+      <li><code>A new variation cannot be created for a row that specifies an ID.</code></li>
+    </ul>
+
+    <h2>Common causes</h2>
+    <ul>
+      <li><strong>The Parent column is blank or wrong.</strong> Each variation row needs the parent product’s SKU, or the ID written as <code>id:123</code>.</li>
+      <li><strong>The parent row is missing, or comes after its variations.</strong> Put each parent row above its variations. The message says the parent “does not exist yet”, so a variation that comes before its parent may have nothing to attach to.</li>
+      <li><strong>Parent does not match the parent’s SKU.</strong> A stray space, a typo, or a supplier SKU on the variation where the parent row has a different SKU will break the link.</li>
+      <li><strong>Attribute names or values do not match.</strong> The variation’s attribute column must match the parent’s attribute, and its value must be one of the parent’s listed options. If the parent lists “S, M” and a variation says “Small”, it fails.</li>
+      <li><strong>The Type column is wrong.</strong> The parent should be <code>variable</code> and each variation row should be <code>variation</code>. A parent typed <code>simple</code> is not a variable product.</li>
+      <li><strong>“Update existing products” is ticked</strong> when you meant to create new products. Then the importer looks for an existing variable parent and reports that it must be an existing variable product.</li>
+      <li><strong>A variation has no SKU (or GTIN, UPC, EAN, or ISBN)</strong>, or the row has an ID filled in. Each of those has its own “new variation cannot be created” message above.</li>
+    </ul>
+
+    <h2>A small example that matches the official docs</h2>
+    <pre>Type       SKU        Name     Parent   Attribute 1 name   Attribute 1 value(s)
+variable   tshirt     T-shirt           Size               S, M
+variation  tshirt-s   T-shirt  tshirt   Size               S
+variation  tshirt-m   T-shirt  tshirt   Size               M</pre>
+    <p>The parent row lists every option. Each variation row has just its own value, its own unique SKU, and the parent’s SKU in Parent. The docs also use “Attribute 1 visible” and “Attribute 1 global”, each 1 or 0.</p>
+
+    <h2>How to fix it</h2>
+    <ol class="steps">
+      <li>On the “Import complete!” screen, click “View import log” and read the rows listed. Note which rows failed and with which message.</li>
+      <li>Check that each product has one parent row with Type <code>variable</code>, and that it sits above its variations.</li>
+      <li>Check that every variation row has Type <code>variation</code>, its own unique SKU, and a Parent that exactly equals the parent row’s SKU (or <code>id:123</code>).</li>
+      <li>Compare attribute names and values. Every variation value must appear in the parent’s “Attribute 1 value(s)” list, spelled the same way.</li>
+      <li>Leave the ID column empty for new variations.</li>
+      <li>Untick “Update existing products” if you are creating brand-new products. Tick it only when you are updating products that already exist, as in the docs’ simple-to-variable conversion.</li>
+      <li>Save as a UTF-8 CSV (see <a href="woocommerce-csv-upload-errors-utf8-file-type.html">upload and file-type errors</a>) and try a small file with one product first. Back up the store or use a staging site before large imports.</li>
+    </ol>
+    <p>If rows were skipped because the SKU already exists, see <a href="woocommerce-product-with-this-sku-already-exists.html">“A product with this SKU already exists.”</a> Official reference: <a href="https://woocommerce.com/document/product-csv-importer-exporter/">WooCommerce Product CSV Importer and Exporter</a>.</p>
+
+    <h2>A browser tool, if you want one</h2>
+    <p>I built ImportReady as one option for supplier files. It runs in your browser, so the spreadsheet is not uploaded. For variations, it groups the variant rows of one product into a variable parent row plus one variation row per size or colour, linked by the Parent column. It uses your supplier’s SKUs for the variations and never renames them. New products are written as drafts. It flags missing SKUs. It does not log in to your store or import for you, and we have not checked its output in a live WooCommerce store, so test a small file first.</p>
+    <p>The on-screen check is free for every row, and the free download includes up to 25 variants. The full file is $18/month, cancel anytime. There is also a $49 done-for-you option; unlike the browser tool, that service receives your file by email. <a href="index.html">Open ImportReady</a>.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="guides.html">All guides</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+    <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
+    <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
+    <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>
