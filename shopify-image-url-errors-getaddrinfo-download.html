@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Shopify image errors: getaddrinfo, image download, “Incorrect header check” — ImportReady</title>
+<meta name="description" content="What Shopify’s getaddrinfo, image download and “Incorrect header check” CSV import errors say, how to check image URLs by hand, and what ImportReady can and cannot check.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>Shopify image errors on CSV import: “getaddrinfo”, “error occurred while trying to download the image”, “Incorrect header check”</h1>
+  <p class="lede muted">Written December 13, 2026, Pacific Time.</p>
+
+  <div class="card prose">
+    <p>Three Shopify import messages point at product images:</p>
+    <p><code>Validation failed: getaddrinfo: nodename nor servname provided, or not known</code></p>
+    <p><code>Validation failed: An error occurred while trying to download the image</code></p>
+    <p><code>Incorrect header check</code></p>
+
+    <h2>What Shopify says</h2>
+    <p>From the <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues">Shopify Help Center, Troubleshooting product CSV imports</a> page:</p>
+    <ul>
+      <li>For getaddrinfo: “This error is caused when there is a mistake in the image URL. The image URL needs to have http:// in front of it. It also needs to be a publicly accessible direct link to the image.”</li>
+      <li>For the download error: “An image file is missing.”</li>
+      <li>For Incorrect header check: “Remove the image from that line and try again. If that resolves the issue, then try hosting the image somewhere else.”</li>
+    </ul>
+    <p>From the <a href="https://help.shopify.com/en/manual/products/import-export/using-csv">Shopify Help Center, Using CSV files to import and export products</a> page, images “must be uploaded to a publicly accessible URL. That is, they should be behind an https:// protocol with no password protection.” and “must use only one row per image.”</p>
+
+    <h2>How to fix it by hand</h2>
+    <ol class="steps">
+      <li>Take the line number from the error and find the image URL on that row.</li>
+      <li>Paste the URL into a private browser window. If the image does not show up, Shopify may not be able to fetch it either.</li>
+      <li>Check that the URL starts with http:// or https://, has no stray spaces, and points directly at an image.</li>
+      <li>If the link needs a login or has been removed, host the image somewhere public and use that link.</li>
+      <li>For “Incorrect header check”, remove the image from that line and import again, as Shopify says. If that works, host the image somewhere else.</li>
+    </ol>
+
+    <h2>What ImportReady does about it</h2>
+    <p>This section is about our tool, not Shopify. ImportReady only checks that an image value looks like a public http(s) web address.</p>
+    <ul>
+      <li>A value such as a bare file name or a local path is left out and flagged: <code>Image value is not a public http(s) URL and was left out. No image was invented.</code></li>
+      <li>A missing image is flagged: <code>Missing product image URL.</code></li>
+    </ul>
+    <p>It does not open the link. So it cannot tell whether the image still exists, loads, is private or password-protected, or is too large. A URL that looks fine to ImportReady can still fail in Shopify, so test the links yourself as described above.</p>
+    <p>See also <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>. Official references: <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues">Shopify Help Center, Troubleshooting product CSV imports</a> and <a href="https://help.shopify.com/en/manual/products/import-export/using-csv">Shopify Help Center, Using CSV files to import and export products</a>.</p>
+
+    <h2>A browser tool, if you want one</h2>
+    <p>I built ImportReady as one option for messy supplier files. It checks only the shape of image addresses and never opens them; it does not log in to your store or import for you.</p>
+    <p>ImportReady runs in your browser, so the spreadsheet is not uploaded. The on-screen check is free for every row, and there is a <a href="check.html">free file check page</a> if you only want the list of problems. The free download includes up to 25 variants. The full file is $18/month, cancel anytime. There is also a $49 done-for-you option; unlike the browser tool, that service receives your file by email. A cleaned file is not a guarantee that a live import succeeds. <a href="index.html">Open ImportReady</a>.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="guides.html">All guides</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+    <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
+    <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
+    <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+    <a href="shopify-validation-failed-options-are-not-unique.html">Shopify: options not unique</a>
+    <a href="shopify-validation-failed-price-cant-be-blank.html">Shopify: price can't be blank</a>
+    <a href="shopify-ignored-line-handle-exists-or-no-product-data.html">Shopify: ignored line</a>
+    <a href="shopify-image-url-errors-getaddrinfo-download.html">Shopify: image URL errors</a>
+    <a href="shopify-illegal-quoting-or-encoding.html">Shopify: illegal quoting</a>
+    <a href="check.html">Free file check</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>

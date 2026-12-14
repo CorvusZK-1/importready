@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Free file check for Shopify and WooCommerce product imports — ImportReady</title>
+<meta name="description" content="Check a supplier CSV or Excel file for problems before you import it to Shopify or WooCommerce. Row-by-row list of problems, free. Runs in your browser; your file is not uploaded.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Free file check for Shopify and WooCommerce product imports</h1>
+    <p class="lede">Drop your supplier CSV or Excel file. You get a row-by-row list of what would cause trouble in an import, and what ImportReady could fix for you. No signup.</p>
+  </section>
+
+  <section class="tool card" aria-label="File check">
+    <input id="check-file" type="file" accept=".csv,.xlsx,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <div id="check-drop" class="drop" role="button" tabindex="0" aria-describedby="check-drop-hint">
+      <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+      <strong id="check-drop-title">Drop your supplier file here</strong>
+      <span id="check-drop-hint" class="muted">or tap to choose · .csv or .xlsx · up to 15 MB</span>
+    </div>
+    <p id="check-file-name" class="file-name" aria-live="polite"></p>
+    <button id="check-go" class="btn btn-primary btn-big go" type="button" disabled>Check my file</button>
+    <p class="fine"><b>Your file stays on this device.</b> It is read by your browser and never uploaded. This only checks the file; it does not touch your store.</p>
+    <p id="check-status" class="fine" role="status" aria-live="polite"></p>
+    <div id="check-error" class="error" role="alert" hidden><strong>That didn't work.</strong> <span id="check-error-text"></span></div>
+  </section>
+
+  <section id="check-results" class="results" hidden>
+    <div class="card">
+      <h2 id="check-summary" tabindex="-1"></h2>
+      <p id="check-summary-sub" class="muted"></p>
+      <div id="check-stats" class="stats"></div>
+      <div id="check-downloads" class="downloads"></div>
+      <ul id="check-notices" class="check-notices" hidden></ul>
+    </div>
+    <div id="check-groups"></div>
+    <div id="check-cta" class="card check-cta"></div>
+  </section>
+
+  <section class="card prose">
+    <h2>What this checks</h2>
+    <ul>
+      <li>Which row is the header row, and which columns were recognised.</li>
+      <li>Rows with no product title, a blank SKU, or a SKU that repeats an earlier row.</li>
+      <li>Missing or unreadable prices, prices of 0.00, prices with more than 2 decimals, currency marks, and decimal-comma formats.</li>
+      <li>Image URLs that are missing or are not http(s) addresses. It does not open the links or check that they load.</li>
+      <li>Variants missing an option value, duplicate option combinations, and products with more than three options.</li>
+      <li>Blank or unreadable quantities, and weights with a missing or unclear unit.</li>
+      <li>File encoding (for example Windows-1252 or UTF-16).</li>
+      <li>Cells that start with a character spreadsheet apps may run as a formula.</li>
+    </ul>
+  </section>
+
+  <section class="card prose">
+    <h2>What this can't tell you</h2>
+    <ul>
+      <li>It cannot see your store, so it cannot tell whether SKUs or handles already exist there.</li>
+      <li>It does not test that image links load.</li>
+      <li>It does not log in to your store or import anything.</li>
+      <li>A clean check is not a guarantee that a store import will succeed. Import a few products first.</li>
+    </ul>
+  </section>
+
+  <section class="card prose">
+    <h2>Privacy</h2>
+    <p>The file is read in your browser and is never uploaded. This page makes no network requests, so you can turn off Wi-Fi after it loads and the check still works. The one exception is the optional $49 done-for-you service, which is separate and receives your file by email.</p>
+  </section>
+
+  <section class="card prose">
+    <h2>Free vs paid</h2>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free here</h3>
+        <ul>
+          <li>The full list of problems, with row numbers</li>
+          <li>A downloadable problem list (CSV)</li>
+          <li>No signup</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>The fixed import file</h3>
+        <ul>
+          <li>The fixed Shopify or WooCommerce import file is made in the main tool.</li>
+          <li>The main tool gives a free download of up to <span data-free-limit></span> variants, and the full file with the monthly plan.</li>
+          <li>Or choose the $49 done-for-you option.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="check-ctas">
+      <a class="btn btn-secondary" href="index.html">Make the fixed file in the main tool</a>
+      <a class="btn btn-primary" id="check-buy" href="https://buy.polar.sh/polar_cl_tM42hoXeceyJzrjYhGPbGtMHLbKTVxVaXOr3H2tFtM6" target="_blank" rel="noopener noreferrer">Get the full file</a>
+      <a class="btn btn-secondary" id="check-dfy" href="https://buy.polar.sh/polar_cl_B6wf2whT8xxygWQC0zxHVuATCctDZDAeqBOfT4Btpmm" target="_blank" rel="noopener noreferrer">Get it done for $49</a>
+    </div>
+    <p class="fine">The $49 done-for-you service is the one exception to “your file stays on your device”: you email your file to us, so that service receives it by email. This free check never does.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="check.html">Free file check</a>
+    <a href="guides.html">All guides</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+    <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
+    <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
+    <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script src="vendor/xlsx.mini.min.js"></script>
+<script type="module" src="check-app.js"></script>
+</body>
+</html>

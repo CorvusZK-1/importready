@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Shopify “Validation failed: price can’t be blank” — how to fix it — ImportReady</title>
+<meta name="description" content="What Shopify’s “Validation failed: price can’t be blank” CSV import error says, and how ImportReady treats blank, zero and oddly formatted prices.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>Shopify says “Validation failed: price can’t be blank.” Which price is missing?</h1>
+  <p class="lede muted">Written December 13, 2026, Pacific Time.</p>
+
+  <div class="card prose">
+    <p>A Shopify product import can report this message against a line of your CSV:</p>
+    <p><code>Validation failed: price can't be blank</code></p>
+
+    <h2>What Shopify says</h2>
+    <p>From the <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues">Shopify Help Center, Troubleshooting product CSV imports</a> page: “The price needs to be added to this line.”</p>
+
+    <h2>How to fix it by hand</h2>
+    <ol class="steps">
+      <li>Take the line number from the error and open that row in your spreadsheet.</li>
+      <li>Add the price in the Variant Price column. Use plain digits and a decimal point, such as 19.99.</li>
+      <li>Check the neighbouring rows of the same product. A supplier file can leave the price blank on some variants.</li>
+      <li>Save as CSV UTF-8 and import a small test file first.</li>
+    </ol>
+
+    <h2>What ImportReady does about it</h2>
+    <p>This section is about our tool, not Shopify. ImportReady cannot invent a missing price; you have to add it in your spreadsheet. What it does:</p>
+    <ul>
+      <li>A blank or unreadable price is left blank and flagged: <code>missing price. Price was left blank; nothing was invented.</code> It is never guessed.</li>
+      <li>A price of 0.00 is flagged: <code>Price is 0.00, so the product would be free. Please confirm.</code></li>
+      <li>Decimal commas such as “19,99” are read as 19.99, and dollar signs and USD labels are removed.</li>
+      <li>Euro and pound marks are removed without any currency conversion, and the row is flagged.</li>
+      <li>An ambiguous price such as “€1,299” is left blank and flagged.</li>
+    </ul>
+    <p>A related problem can look different: a blank or odd price can end up as $0.00 rather than as an error. See <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a> and <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>. Official reference: <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues">Shopify Help Center, Troubleshooting product CSV imports</a>.</p>
+
+    <h2>A browser tool, if you want one</h2>
+    <p>I built ImportReady as one option for messy supplier files. It flags blank and zero prices but never fills them in; it does not log in to your store or import for you.</p>
+    <p>ImportReady runs in your browser, so the spreadsheet is not uploaded. The on-screen check is free for every row, and there is a <a href="check.html">free file check page</a> if you only want the list of problems. The free download includes up to 25 variants. The full file is $18/month, cancel anytime. There is also a $49 done-for-you option; unlike the browser tool, that service receives your file by email. A cleaned file is not a guarantee that a live import succeeds. <a href="index.html">Open ImportReady</a>.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="guides.html">All guides</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+    <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
+    <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
+    <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+    <a href="shopify-validation-failed-options-are-not-unique.html">Shopify: options not unique</a>
+    <a href="shopify-validation-failed-price-cant-be-blank.html">Shopify: price can't be blank</a>
+    <a href="shopify-ignored-line-handle-exists-or-no-product-data.html">Shopify: ignored line</a>
+    <a href="shopify-image-url-errors-getaddrinfo-download.html">Shopify: image URL errors</a>
+    <a href="shopify-illegal-quoting-or-encoding.html">Shopify: illegal quoting</a>
+    <a href="check.html">Free file check</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Shopify “Illegal quoting on line” and “Missing or stray quote on line” — ImportReady</title>
+<meta name="description" content="What Shopify’s “Illegal quoting on line” and “Missing or stray quote on line” CSV errors say, how encoding and stray quotes cause them, and which parts ImportReady cannot fix.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>Shopify says “Illegal quoting on line” or “Missing or stray quote on line.” What is wrong with my CSV?</h1>
+  <p class="lede muted">Written December 13, 2026, Pacific Time.</p>
+
+  <div class="card prose">
+    <p>Two Shopify import errors are about quote marks and characters in the file:</p>
+    <p><code>Illegal quoting on line</code></p>
+    <p><code>Missing or stray quote on line</code></p>
+    <p>This page is partly about causes ImportReady can handle and partly about causes it cannot fix.</p>
+
+    <h2>What Shopify says</h2>
+    <p>From the <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues">Shopify Help Center, Troubleshooting product CSV imports</a> page:</p>
+    <ul>
+      <li>For Illegal quoting: “This error is caused when there is an illegal character in the CSV file that you are trying to import. To fix this, remember that your CSV file must be UTF-8 encoded. Sometimes, this error is caused by a missing or stray quote.”</li>
+      <li>For Missing or stray quote: “This can be the result of Excel or another spreadsheet program adding curly quotes (smart quotes). These quotes need to be replaced with straight quotes. To resolve this issue, open the file in a text editor, and do a search and replace to change “ “ into quotes that look like this: " ". Another possible cause is an extra quote that has been added to the file. Open the file in a text editor and find the line that has error. Review the fields for stray quotes and remove them.”</li>
+    </ul>
+    <p>The same page has a FAQ about odd characters: “Shopify supports any language or characters that are included in the UTF-8 encoding. If you're seeing strange characters in your product descriptions, then it probably means your CSV file isn't using UTF-8 encoding. To fix it, open the file in a text editor. Save it again, making sure that you specify UTF-8 encoding.”</p>
+
+    <h2>How to fix it by hand</h2>
+    <ol class="steps">
+      <li>Open the file in a plain text editor, not a spreadsheet.</li>
+      <li>Go to the line named in the error and read its fields for an extra or missing quote mark.</li>
+      <li>Replace curly quotes with straight quotes, as Shopify describes.</li>
+      <li>Save the file as UTF-8, then import a small test file first.</li>
+    </ol>
+
+    <h2>What ImportReady does about it</h2>
+    <p>This section is about our tool, not Shopify. The encoding cause is something it handles:</p>
+    <ul>
+      <li>It reads UTF-8 (with or without a BOM) and UTF-16. Otherwise it decodes the file as Windows-1252 and tells you: <code>File was not UTF-8; decoded as Windows-1252 (cp1252).</code></li>
+      <li>It writes the new import CSV as UTF-8, with fields quoted whenever they contain commas, quotes or line breaks.</li>
+    </ul>
+    <p>The limits, plainly:</p>
+    <ul>
+      <li>It does not detect a stray quote in the source file. A stray quote can make the reader treat following lines as one cell. Compare “Rows read” in the results with the rows in your file, and open the file in a text editor to look.</li>
+      <li>Curly quotes used as quote marks around fields in the source are read as ordinary text, not repaired.</li>
+      <li>It does not fix this error when Shopify rejects your own hand-edited file, only the file it writes.</li>
+    </ul>
+    <p>See also <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>. Official reference: <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues">Shopify Help Center, Troubleshooting product CSV imports</a>.</p>
+
+    <h2>A browser tool, if you want one</h2>
+    <p>I built ImportReady as one option for messy supplier files. It handles encoding in the file it writes but cannot repair stray quotes in your source file; it does not log in to your store or import for you.</p>
+    <p>ImportReady runs in your browser, so the spreadsheet is not uploaded. The on-screen check is free for every row, and there is a <a href="check.html">free file check page</a> if you only want the list of problems. The free download includes up to 25 variants. The full file is $18/month, cancel anytime. There is also a $49 done-for-you option; unlike the browser tool, that service receives your file by email. A cleaned file is not a guarantee that a live import succeeds. <a href="index.html">Open ImportReady</a>.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="guides.html">All guides</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+    <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
+    <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
+    <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+    <a href="shopify-validation-failed-options-are-not-unique.html">Shopify: options not unique</a>
+    <a href="shopify-validation-failed-price-cant-be-blank.html">Shopify: price can't be blank</a>
+    <a href="shopify-ignored-line-handle-exists-or-no-product-data.html">Shopify: ignored line</a>
+    <a href="shopify-image-url-errors-getaddrinfo-download.html">Shopify: image URL errors</a>
+    <a href="shopify-illegal-quoting-or-encoding.html">Shopify: illegal quoting</a>
+    <a href="check.html">Free file check</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>

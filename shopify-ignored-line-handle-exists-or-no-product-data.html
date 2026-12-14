@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Shopify “Ignored line … handle already exists” / “did not contain product data” — ImportReady</title>
+<meta name="description" content="What Shopify’s “Ignored line because handle already exists” and “Ignored line because it did not contain product data” CSV messages say, and how to fix the rows.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>Shopify says “Ignored line #-## because handle example already exists” or “…because it did not contain product data.” What now?</h1>
+  <p class="lede muted">Written December 13, 2026, Pacific Time.</p>
+
+  <div class="card prose">
+    <p>Shopify can ignore lines of a product CSV and tell you why. Two of its messages are:</p>
+    <p><code>Ignored line #-## because handle `example` already exists</code></p>
+    <p><code>Ignored line #-## because it did not contain product data</code></p>
+    <p>The #-## in Shopify’s message stands for line numbers in the file you uploaded. Open the file and go to that line.</p>
+
+    <h2>What Shopify says</h2>
+    <p>From the <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues">Shopify Help Center, Troubleshooting product CSV imports</a> page, for the handle message: “The handle is used to uniquely identify each individual product. Make sure you have a unique handle for each product in your CSV.”</p>
+    <p>For the product data message: “This means that there is at least one product with a handle, but no product title.”</p>
+
+    <h2>How to fix it by hand</h2>
+    <ol class="steps">
+      <li>Go to the line number in the message.</li>
+      <li>If the message is about the handle, check that each product has its own handle and that only variants of the same product share one.</li>
+      <li>If the message is about product data, check that the product has a title next to its handle.</li>
+      <li>Save as CSV UTF-8 and import a small test file first.</li>
+    </ol>
+
+    <h2>What ImportReady does about it</h2>
+    <p>This section is about our tool, not Shopify.</p>
+    <ul>
+      <li>A row with no product title is left out and flagged: <code>Row has no product title and was left out. Title is required.</code></li>
+      <li>When your file has no handle column, handles are generated from the product title: <code>Handle generated from the product title.</code> Rows with the same title are grouped as variants under one handle.</li>
+      <li>If two different titles would make the same handle, one gets a suffix such as -2: <code>Handle collision between different product titles; a suffix was added.</code></li>
+      <li>ImportReady cannot see your store, so it cannot tell you whether a handle already exists there.</li>
+    </ul>
+    <p>See also <a href="shopify-validation-failed-options-are-not-unique.html">options are not unique</a> and <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>. Official reference: <a href="https://help.shopify.com/en/manual/products/import-export/common-import-issues">Shopify Help Center, Troubleshooting product CSV imports</a>.</p>
+
+    <h2>A browser tool, if you want one</h2>
+    <p>I built ImportReady as one option for messy supplier files. It flags rows with no title and avoids handle collisions inside your file; it does not log in to your store or import for you.</p>
+    <p>ImportReady runs in your browser, so the spreadsheet is not uploaded. The on-screen check is free for every row, and there is a <a href="check.html">free file check page</a> if you only want the list of problems. The free download includes up to 25 variants. The full file is $18/month, cancel anytime. There is also a $49 done-for-you option; unlike the browser tool, that service receives your file by email. A cleaned file is not a guarantee that a live import succeeds. <a href="index.html">Open ImportReady</a>.</p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="guides.html">All guides</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>
+    <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
+    <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
+    <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+    <a href="shopify-validation-failed-options-are-not-unique.html">Shopify: options not unique</a>
+    <a href="shopify-validation-failed-price-cant-be-blank.html">Shopify: price can't be blank</a>
+    <a href="shopify-ignored-line-handle-exists-or-no-product-data.html">Shopify: ignored line</a>
+    <a href="shopify-image-url-errors-getaddrinfo-download.html">Shopify: image URL errors</a>
+    <a href="shopify-illegal-quoting-or-encoding.html">Shopify: illegal quoting</a>
+    <a href="check.html">Free file check</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify or WooCommerce. Shopify and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>

@@ -166,3 +166,12 @@ details.card[open] > summary::after { content: "Hide"; }
 }
 .file-name:empty { display: none; }
 .file-name { text-align: center; margin: 8px 0 0; }
+
+/* Free file check (check.html) */
+.check-notices { margin: 14px 0 0; padding: 12px 14px 12px 32px; background: var(--warn-soft); color: var(--warn); border-radius: 12px; }
+.check-notices li { margin: 4px 0; }
+.check-group.check-auto .count { background: #effaf5; color: var(--good); }
+.check-group.check-info .count { background: var(--accent-soft); color: var(--accent); }
+.check-group > p { margin: 8px 0 0; font-size: 14px; }
+.check-cta h3 { margin-top: 0; }
+.check-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }

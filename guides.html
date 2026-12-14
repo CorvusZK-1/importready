@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>ImportReady guides: fixing product CSV import errors</title>
-<meta name="description" content="Plain-English guides to common Shopify and WooCommerce product CSV import errors, with what causes them and how to fix the file before you import again.">
+<meta name="description" content="A free file check, plus plain-English guides to common Shopify and WooCommerce product CSV import errors, with what causes them and how to fix the file before you import again.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -38,10 +38,20 @@
   <div class="card prose">
     <p>These guides explain common errors when you import a supplier’s product spreadsheet into Shopify or WooCommerce. Each one says what the message means, what usually causes it, and how to fix the file before you try again.</p>
 
+    <h2>Check your file free</h2>
+    <ul>
+      <li><a href="check.html">Free file check</a>: Drop your spreadsheet and see what ImportReady finds. Your file stays in your browser.</li>
+    </ul>
+
     <h2>Shopify</h2>
     <ul>
       <li><a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>: a plain-English list of common Shopify import problems and their fixes.</li>
       <li><a href="shopify-import-default-title-zero-price.html">Default Title at $0.00</a>: why a Shopify import can succeed but create “Default Title” variants priced at $0.00.</li>
+      <li><a href="shopify-validation-failed-options-are-not-unique.html">Validation failed: options are not unique</a>: duplicate option combinations or a repeated handle, and how to find them.</li>
+      <li><a href="shopify-validation-failed-price-cant-be-blank.html">Validation failed: price can’t be blank</a>: where the missing price is, and how ImportReady flags it without inventing one.</li>
+      <li><a href="shopify-ignored-line-handle-exists-or-no-product-data.html">Ignored line: handle already exists / no product data</a>: shared handles and rows with no title.</li>
+      <li><a href="shopify-image-url-errors-getaddrinfo-download.html">Image URL errors</a>: getaddrinfo, image download failures and “Incorrect header check”, and what the tool cannot check.</li>
+      <li><a href="shopify-illegal-quoting-or-encoding.html">Illegal quoting / stray quote</a>: encoding and smart-quote causes, including the ones ImportReady cannot fix.</li>
     </ul>
 
     <h2>WooCommerce</h2>
@@ -63,6 +73,12 @@
     <a href="woocommerce-variation-cannot-be-imported-missing-parent.html">WooCommerce missing parent</a>
     <a href="woocommerce-product-with-this-sku-already-exists.html">WooCommerce SKU already exists</a>
     <a href="woocommerce-csv-upload-errors-utf8-file-type.html">WooCommerce upload errors</a>
+    <a href="shopify-validation-failed-options-are-not-unique.html">Shopify: options not unique</a>
+    <a href="shopify-validation-failed-price-cant-be-blank.html">Shopify: price can't be blank</a>
+    <a href="shopify-ignored-line-handle-exists-or-no-product-data.html">Shopify: ignored line</a>
+    <a href="shopify-image-url-errors-getaddrinfo-download.html">Shopify: image URL errors</a>
+    <a href="shopify-illegal-quoting-or-encoding.html">Shopify: illegal quoting</a>
+    <a href="check.html">Free file check</a>
   </nav>
   <nav class="foot-nav" aria-label="Legal">
     <a href="terms.html">Terms</a>
