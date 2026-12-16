@@ -10,7 +10,7 @@
 //        word, or no letters at all); description missing or under 50 characters of plain text;
 //        vendor/brand missing; neither SKU nor barcode on any row of the product.
 import { readFileBytes } from "./reader.js";
-import { detectHeaderRow, pickSheet, looksLikeUrl, escapeReportCell, toCsv } from "./core.js";
+import { detectHeaderRow, pickSheet, looksLikeUrl, escapeReportCell, toCsv, FIELD_ALIASES, normHeader } from "./core.js";
 
 export const AI_ISSUES = {
   "no-title":    { level: "hard", label: "No product title", fix: "Add a product title. Shopify Catalog requires every product to have a title." },
@@ -23,21 +23,24 @@ export const AI_ISSUES = {
   "identifier":  { level: "nice", label: "No SKU or barcode", fix: "Add a SKU or a barcode (GTIN, UPC, EAN or ISBN) so the product can be matched." },
 };
 
-const ALIASES = {
-  title: ["title", "item name", "product name", "name", "product title"],
-  handle: ["url handle", "handle", "slug", "product handle"],
-  description: ["description", "body (html)", "body html", "product description", "desc", "details", "long description"],
-  vendor: ["vendor", "brand", "brands", "manufacturer"],
+// Column aliases come from core.js FIELD_ALIASES (the table the main check's mapping uses), so the two
+// cannot drift apart. Only AI-only fields and extras are listed here. Headers are matched with core's
+// normHeader, exactly like core's mapColumns.
+const EXTRA = {
+  description: ["body (html)"],
   category: ["product category"],
-  type: ["type", "product type", "category", "categories", "item type"],
-  image: ["product image url", "image src", "image url", "image", "images", "image link"],
   variantImage: ["variant image url", "variant image"],
-  price: ["price", "variant price", "regular price", "retail price", "unit price"],
-  sku: ["sku", "variant sku", "sku #"],
+  price: ["variant price"],
   parent: ["parent", "parent sku", "parent id"],
   id: ["id"],
   barcode: ["variant barcodes", "variant barcode", "barcode", "barcodes", "gtin", "upc", "ean", "isbn"],
 };
+const ALIASES = {};
+for (const f of ["title", "handle", "description", "vendor", "category", "type", "image", "variantImage", "price", "sku", "parent", "id", "barcode"]) {
+  // core's "type" list also holds "product category"; here that is the separate category field.
+  const base = (FIELD_ALIASES[f] || []).filter((a) => !(f === "type" && a === "product category"));
+  ALIASES[f] = [...new Set([...base, ...(EXTRA[f] || [])].map(normHeader))];
+}
 
 const norm = (v) => String(v ?? "").toLowerCase().replace(/\s+/g, " ").trim();
 const cellText = (v) => {
@@ -50,7 +53,7 @@ const cellText = (v) => {
 const WOO_KINDS = new Set(["simple", "variable", "variation", "grouped", "external", "subscription", "variable subscription", "bundle"]);
 
 function mapColumns(headers, skip) {
-  const norms = headers.map(norm);
+  const norms = headers.map(normHeader);
   const m = {};
   for (const [field, list] of Object.entries(ALIASES)) {
     const i = norms.findIndex((n, k) => k !== skip && list.includes(n));
@@ -81,7 +84,7 @@ export function analyzeRows(rows) {
   const headers = rows[headerIdx].map(cellText);
   let col = mapColumns(headers);
   let wooKindCol = -1;
-  if (col.type !== undefined && norm(headers[col.type]) === "type") {
+  if (col.type !== undefined && normHeader(headers[col.type]) === "type") {
     const vals = [];
     for (let i = headerIdx + 1; i < rows.length; i++) { const v = norm(cellText((rows[i] || [])[col.type])); if (v) vals.push(v); }
     if (vals.length && vals.every((v) => WOO_KINDS.has(v))) { wooKindCol = col.type; col = mapColumns(headers, wooKindCol); }
