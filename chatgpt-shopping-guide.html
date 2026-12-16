@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>How to get your Shopify products into ChatGPT shopping — ImportReady</title>
+<meta name="description" content="What Shopify Catalog requires before your products can be listed in AI shopping channels like ChatGPT: title, image, price above 0, and a category. Plain facts with sources, and a free file check.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><span>ImportReady</span></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+    <nav id="site-menu" class="site-nav">
+      <a href="index.html#how">How it works</a>
+      <a href="guides.html">Guides</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refund.html">Refunds</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <h1>How to get your Shopify products into ChatGPT shopping</h1>
+  <p class="lede muted">Checked December 15, 2026, Pacific Time. Shopify and OpenAI can change these rules, so use the linked pages as the source of truth.</p>
+
+  <div class="card prose">
+    <p>Short version: if you sell on Shopify, there may be nothing to sign up for. What you can control is whether each product has the information Shopify Catalog needs. No one can promise that a product will appear in a particular ChatGPT answer, and this page does not.</p>
+
+    <h2>Shopify stores are connected by default</h2>
+    <p>Shopify says its “agentic storefronts” let your products be discovered in AI channels such as ChatGPT, Google AI Mode and Gemini, Microsoft Copilot and Meta, and that this is active by default for eligible stores. Products reach those channels through Shopify Catalog. Sources: <a href="https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts" target="_blank" rel="noopener noreferrer">Shopify: agentic storefronts</a> and <a href="https://help.shopify.com/en/manual/shopify-catalog" target="_blank" rel="noopener noreferrer">Shopify: Shopify Catalog</a>.</p>
+    <p>OpenAI’s merchant page says: “If you sell through Shopify or Etsy, your catalog is already integrated, and no additional setup or application is required.” It also says ChatGPT shopping is live for users in the U.S. Source: <a href="https://chatgpt.com/merchants" target="_blank" rel="noopener noreferrer">OpenAI: ChatGPT for merchants</a>. OpenAI names Shopify and Etsy there; other platforms, such as WooCommerce, are not named on that page, so check with your platform.</p>
+
+    <h2>What Shopify Catalog requires of each product</h2>
+    <ul>
+      <li><b>A title and at least 1 product image.</b> Shopify: “Your products must have a title and at least 1 product image.”</li>
+      <li><b>A price greater than 0.</b> Free products aren’t included in Shopify Catalog.</li>
+      <li><b>Not “Uncategorized”.</b> Products that Shopify classifies as “Uncategorized” are not allowed in Shopify Catalog. The classification is based on your product information, so it can differ from the product category you set. Shopify says complete and accurate product information helps it classify your products correctly.</li>
+      <li><b>Published and findable.</b> Products must be published to the online store (or Hydrogen/Headless), have an identifiable product URL, and not be Unlisted or hidden from search engines. A product CSV cannot fully show this, so check it in your Shopify admin.</li>
+    </ul>
+    <p>Source: <a href="https://help.shopify.com/en/manual/shopify-catalog/requirements" target="_blank" rel="noopener noreferrer">Shopify Catalog requirements</a>.</p>
+
+    <h2>Store-level requirements a file cannot show</h2>
+    <p>Shopify also lists requirements for the store itself, such as plan, password page, account standing and policies. A spreadsheet says nothing about these. Read them on the requirements page above.</p>
+
+    <h2>Details that help AI understand your products</h2>
+    <p>Shopify’s page on optimizing products for AI platforms recommends clear, accurate, detailed descriptions. The fields it says are considered include Title, Description, Images, Type, Vendor, Collections, Tags, Barcode (ISBN, UPC, GTIN) and Variants/Option names. These are not inclusion requirements. Shopify says optimizing “can increase the chances” of being found, that other factors specific to the AI agent or platform can influence results, and that being included doesn’t guarantee a product will appear in a specific AI answer. Source: <a href="https://help.shopify.com/en/manual/shopify-catalog/optimizing-products" target="_blank" rel="noopener noreferrer">Shopify: Optimizing products for AI platforms</a>.</p>
+
+    <h2>If you send OpenAI a product feed yourself</h2>
+    <p>OpenAI’s product feed specification lists these required discovery fields: item_id, title, description, url, brand, seller_name, image_url, availability and price. Source: <a href="https://developers.openai.com/commerce/specs/file-upload/products" target="_blank" rel="noopener noreferrer">OpenAI: product feed spec</a>. Shopify merchants do not need to build this feed for the integration described above.</p>
+
+    <h2>No guarantee of placement</h2>
+    <p>Meeting the requirements is the minimum for being eligible, not a promise of being shown, ranked or sold. Neither Shopify nor ImportReady can promise that a product will appear in ChatGPT or any other AI answer. ImportReady does not submit your products to ChatGPT or anyone else.</p>
+
+    <h2>Check your file before you import it</h2>
+    <p>The free <a href="check.html">file check</a> now has an “AI shopping ready” section. It reads your CSV or Excel file in your browser (nothing is uploaded) and lists, per product, which have no title, no image URL or no price above 0; which have neither a category nor a product type; and which could use a fuller description, a vendor, or a SKU or barcode. It checks the file only.</p>
+    <p><a class="btn btn-primary" href="check.html">Open the free file check</a></p>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <nav class="foot-nav" aria-label="Guides">
+    <a href="guides.html">All guides</a>
+    <a href="chatgpt-shopping-guide.html">ChatGPT shopping guide</a>
+    <a href="shopify-csv-import-errors.html">Shopify CSV import errors</a>
+    <a href="check.html">Free file check</a>
+  </nav>
+  <nav class="foot-nav" aria-label="Legal">
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refund.html">Refunds</a>
+  </nav>
+  <p class="foot-contact">Questions? <span data-contact></span></p>
+  <p>ImportReady is an independent tool. It is not made by, affiliated with, or endorsed by Shopify, OpenAI or WooCommerce. Shopify, ChatGPT and WooCommerce are trademarks of their owners.</p>
+</footer>
+<script type="module" src="chrome.js"></script>
+</body>
+</html>

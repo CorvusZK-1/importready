@@ -175,3 +175,16 @@ details.card[open] > summary::after { content: "Hide"; }
 .check-group > p { margin: 8px 0 0; font-size: 14px; }
 .check-cta h3 { margin-top: 0; }
 .check-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+/* AI shopping ready section (check.html) */
+.ai-ready h2 { margin-top: 0; }
+.ai-score { font-size: 20px; font-weight: 700; margin: 8px 0; }
+.ai-disclaimer { font-size: 14px; color: var(--ink-2); margin: 8px 0; }
+.ai-heading { font-size: 16px; font-weight: 700; margin: 18px 0 6px; }
+.ai-group.ai-hard .count { background: var(--warn-soft); color: var(--warn); }
+.ai-group.ai-risk .count { background: var(--accent-soft); color: var(--accent); }
+.ai-group.ai-nice .count { background: #effaf5; color: var(--good); }
+.ai-group.ai-zero .count { background: var(--line); color: var(--ink-2); }
+.ai-fix { margin: 6px 0 0; font-size: 14px; }
+.ai-notes { margin: 8px 0 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); }
+.ai-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }

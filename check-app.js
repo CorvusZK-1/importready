@@ -2,7 +2,10 @@ import { CONFIG } from "./config.js";
 import { UserFacingError } from "./core.js";
 import { processFile } from "./pipeline.js";
 import { buildCheck, checkToCsv } from "./checker.js";
+import { analyzeAiReadiness, aiReadinessToCsv } from "./ai-readiness.js";
 import "./chrome.js";
+
+const MAX_AI_ROWS_SHOWN = 100;
 
 const READ_TIMEOUT_MS = CONFIG.READ_TIMEOUT_MS || 20000;
 const MAX_ROWS_SHOWN = 300;
@@ -67,6 +70,7 @@ function setFile(f) {
   $("check-drop-title").textContent = file ? "File ready" : "Drop your supplier file here";
   $("check-go").disabled = !file;
   $("check-results").hidden = true;
+  hideAiSection();
   $("check-error").hidden = true;
   $("check-status").textContent = "";
 }
@@ -96,6 +100,59 @@ function renderGroups(container, groups) {
       el("summary", {}, el("span", { class: "count", text: String(g.count) }), el("span", { text: g.title })),
       ...body));
   }
+}
+
+function renderAiGroup(kind, heading, groups) {
+  const wrap = el("div", { class: "ai-level" }, el("h3", { class: "ai-heading", text: heading }));
+  for (const g of groups) {
+    const shown = g.products.slice(0, MAX_AI_ROWS_SHOWN);
+    const items = shown.map((p) => el("li", { text: `Row ${p.row} · ${p.title ? p.title.slice(0, 80) : "(no title)"}` }));
+    if (g.products.length > shown.length) items.push(el("li", { class: "muted", text: `…and ${g.products.length - shown.length} more in the AI readiness CSV` }));
+    const body = [el("p", { class: "ai-fix", text: g.fix })];
+    if (items.length) body.push(el("ul", {}, ...items));
+    wrap.append(el("details", { class: `group ai-group ai-${kind}${g.products.length ? "" : " ai-zero"}` },
+      el("summary", {}, el("span", { class: "count", text: String(g.products.length) }), el("span", { text: g.label })),
+      ...body));
+  }
+  return wrap;
+}
+
+function hideAiSection() {
+  const box = $("ai-ready");
+  if (!box) return;
+  box.hidden = true;
+  box.replaceChildren();
+}
+
+function renderAiSection(report, current) {
+  const box = $("ai-ready");
+  if (!box) return;
+  box.replaceChildren();
+  box.append(el("h2", { id: "ai-ready-title", text: "AI shopping ready (ChatGPT / Shopify Catalog)" }));
+  if (!report || !report.available) {
+    box.append(el("p", { class: "muted", text: `The AI shopping check was not run for this file. ${report && report.reason ? report.reason : ""}`.trim() }));
+    box.hidden = false;
+    return;
+  }
+  box.append(
+    el("p", { class: "muted", text: "Shopify can list products in AI shopping channels such as ChatGPT through Shopify Catalog. Catalog needs each product to have a title, at least one image and a price above 0, and it does not allow products it classifies as “Uncategorized”. This section checks those basics in your file, plus a few optional details that help AI match products." }),
+    el("p", { class: "ai-score", text: `${report.productsReady} of ${report.productsTotal} ${report.productsTotal === 1 ? 'product' : 'products'} ${report.productsReady === 1 ? 'has' : 'have'} the basics Shopify Catalog requires and a category or type (${report.score}%).` }),
+    el("p", { class: "ai-disclaimer", text: "This checks the file only. It does not guarantee that any product will appear in ChatGPT or in any AI answer." }),
+    renderAiGroup("hard", "Hard requirements (Shopify Catalog)", report.hard),
+    renderAiGroup("risk", "Category risk (a risk, not a certainty)", report.risk),
+    renderAiGroup("nice", "Nice-to-haves (not inclusion requirements)", report.nice));
+  if (report.fileNotes.length) {
+    box.append(el("h3", { class: "ai-heading", text: "Notes about this file" }),
+      el("ul", { class: "ai-notes" }, ...report.fileNotes.map((n) => el("li", { text: n }))));
+  }
+  const blob = new Blob(["﻿", aiReadinessToCsv(report)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  lastBlobUrls.push(url);
+  box.append(el("div", { class: "ai-links" },
+    el("a", { class: "btn btn-secondary", href: url, download: `${safeBase(current.name)}-ai-readiness.csv`, text: "Download the AI readiness list (CSV)" }),
+    buyLink("", "Shopify Catalog requirements", "https://help.shopify.com/en/manual/shopify-catalog/requirements"),
+    el("a", { href: "chatgpt-shopping-guide.html", text: "How to get your Shopify products into ChatGPT shopping" })));
+  box.hidden = false;
 }
 
 function renderCta(check) {
@@ -167,14 +224,22 @@ async function run() {
   const go = $("check-go");
   go.disabled = true; go.classList.add("busy"); go.setAttribute("aria-busy", "true");
   $("check-drop").classList.add("busy"); $("check-drop").setAttribute("aria-disabled", "true");
-  $("check-error").hidden = true; $("check-results").hidden = true;
+  $("check-error").hidden = true; $("check-results").hidden = true; hideAiSection();
   $("check-status").textContent = "Checking your file…";
   await new Promise((r) => setTimeout(r, 30));
   try {
     const buf = await current.arrayBuffer();
     let result = await processInWorker(current.name, buf.slice(0));
     if (!result) result = processFile(window.XLSX, current.name, new Uint8Array(buf));
-    showResults(buildCheck(result), current);
+    const check = buildCheck(result);
+    showResults(check, current);
+    // Second pass over the same bytes, in this page only. Never allowed to break the results above.
+    try {
+      renderAiSection(analyzeAiReadiness(window.XLSX, current.name, new Uint8Array(buf)), current);
+    } catch (err) {
+      hideAiSection();
+      console.error(err);
+    }
     $("check-status").textContent = "Check finished.";
   } catch (e) {
     const message = e instanceof UserFacingError ? e.message : "Something went wrong reading this file. Try saving it again as .csv or .xlsx.";
